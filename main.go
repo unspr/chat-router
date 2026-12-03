@@ -9,9 +9,12 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+
+	"github.com/gofrs/flock"
 )
 
 var socketPath = filepath.Join(os.TempDir(), "chat-router.sock")
+var lockPath = socketPath + ".lock"
 
 func main() {
 	logFile, err := os.OpenFile("server.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
@@ -21,6 +24,17 @@ func main() {
 	defer logFile.Close()
 
 	log.SetOutput(logFile)
+
+	// 初始化锁对象
+	fileLock := flock.New(lockPath)
+
+	// Lock() 方法会调用操作系统的阻塞锁，直到获取成功
+	err = fileLock.Lock()
+	if err != nil {
+		log.Fatalf("加锁失败: %v", err)
+	}
+	// 确保退出时释放锁
+	defer fileLock.Unlock()
 
 	log.Println(socketPath)
 	if err := os.RemoveAll(socketPath); err != nil {
