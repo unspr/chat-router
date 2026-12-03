@@ -117,14 +117,14 @@ func SubscribeSSE(payload []byte) (chan string, error) {
 		var sessionId string
 		for scanner.Scan() {
 			line := scanner.Text()
-			log.Printf(line)
+			log.Printf("%s", line)
 			if strings.HasPrefix(line, "data: ") {
 				var event Event
 				json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &event)
 
 				if len(sessionId) == 0 {
 					sessionId = event.Interaction.Id
-					log.Printf(sessionId)
+					log.Printf("%s", sessionId)
 					events <- (sessionId + "\n")
 					continue
 				}
